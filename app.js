@@ -1,3 +1,4 @@
+require('dotenv').config(); // Load .env variables
 const express = require('express');
 const app = express();
 app.use(express.json()); // Parse JSON bodies
@@ -7,6 +8,11 @@ let todos = [
   { id: 2, task: 'Build CRUD API', completed: false },
 ];
 
+// GET Root
+app.get('/', (req, res) => {
+  res.send('Welcome to the Todo API!');
+});
+
 // GET All – Read
 app.get('/todos', (req, res) => {
   res.status(200).json(todos); // Send array as JSON
@@ -14,9 +20,22 @@ app.get('/todos', (req, res) => {
 
 // POST New – Create
 app.post('/todos', (req, res) => {
+  if (!req.body.task) {
+    return res.status(400).json({ error: 'Task is required' });
+  }
+  if(!req.body.completed) {
+    req.body.completed = false; // Default to false if not provided
+  }
   const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
   todos.push(newTodo);
   res.status(201).json(newTodo); // Echo back
+});
+
+//GET a single todo by ID
+app.get('/todos/:id', (req, res) => {
+  const todo = todos.find((t) => t.id === parseInt(req.params.id));
+  if (!todo) return res.status(404).json({ message: 'Todo not found' });
+  res.status(200).json(todo);
 });
 
 // PATCH Update – Partial
@@ -37,14 +56,21 @@ app.delete('/todos/:id', (req, res) => {
   res.status(204).send(); // Silent success
 });
 
-app.get('/todos/completed', (req, res) => {
+//GET completed todos
+app.get('/todos-completed', (req, res) => {
   const completed = todos.filter((t) => t.completed);
-  res.json(completed); // Custom Read!
+  res.status(200).json(completed); // Custom Read!
+});
+
+//GET active todos
+app.get('/todos-active', (req, res) => {
+  const active = todos.filter((t) => !t.completed);
+  res.status(200).json(active); // Custom Read!
 });
 
 app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server error!' });
 });
 
-const PORT = 3002;
+const PORT = process.env.PORT || 3000; // Default to 4000 if not set
 app.listen(PORT, () => console.log(`Server on port ${PORT}`));
