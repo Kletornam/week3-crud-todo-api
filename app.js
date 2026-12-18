@@ -8,7 +8,7 @@ let todos = [
   { id: 2, task: 'Build CRUD API', completed: false },
 ];
 
-// GET Root
+// GET Root page
 app.get('/', (req, res) => {
   res.send('Welcome to the Todo API!');
 });
@@ -56,13 +56,13 @@ app.delete('/todos/:id', (req, res) => {
   res.status(204).send(); // Silent success
 });
 
-//GET completed todos
+//GET completed tasks
 app.get('/todos-completed', (req, res) => {
   const completed = todos.filter((t) => t.completed);
   res.status(200).json(completed); // Custom Read!
 });
 
-//GET active todos
+//GET active tasks
 app.get('/todos-active', (req, res) => {
   const active = todos.filter((t) => !t.completed);
   res.status(200).json(active); // Custom Read!
